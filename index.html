@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d97757">
+<script>
+/* apply the saved look before the page is drawn */
+(function(){var s={};try{s=JSON.parse(localStorage.getItem("ssy.look"))||{};}catch(e){}
+var d=document.documentElement.dataset;d.chart=s.chart==="area"?"area":"pie";
+d.mode=s.mode==="dark"||s.mode==="light"?s.mode:(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");})();
+</script>
+<title>SSY Calculator</title>
+<style>
+:root{color-scheme:light;--ink:#1c2333;--mute:#5b6577;--line:#e4e4df;--bg:#f8f8f6;--card:#fff;--field:#fff;--field-line:#c3c6cc;--head:#f1f0ec;--chip:#ecebe6;--warn:#fff4d6;--bad:#a61b1b;--badbg:#fde5e5;
+ --accent:#d97757;--on-accent:#1f110b;--accent-ink:#9c4529;--soft:#fdf0ea;--soft-line:#f2cfc0;--dep:#2c3e54;--int:#d97757}
+:root[data-mode=dark]{color-scheme:dark;--ink:#e8eef8;--mute:#98a6bd;--line:#2c3a55;--bg:#0f1626;--card:#1b2537;--field:#151d2d;--field-line:#3a4a68;--head:#222d43;--chip:#2a3752;--warn:#2e2a1f;--bad:#ff9d96;--badbg:#4a2524;
+ --accent:#2563eb;--on-accent:#fff;--accent-ink:#4fb8ea;--soft:#1a2740;--soft-line:#31456a;--dep:#3b82f6;--int:#22c3de}
+:root[data-mode=dark] header{background:linear-gradient(90deg,#1a2438,#263753);color:#fff}
+:root[data-mode=dark] .msg{background:var(--soft);border:1px solid var(--soft-line)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--accent);color:var(--on-accent);padding:12px 16px}
+header div{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:8px}
+header h1{margin:0 auto 0 0;font-size:20px;font-weight:600;line-height:1.15}
+header h1 small{display:block;margin-top:2px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--hdr-sub)}
+header button{position:relative;flex:none;width:32px;height:32px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--hdr-line);background:transparent;color:var(--hdr-icon);border-radius:6px}
+header button::after{content:"";position:absolute;inset:-6px -4px}
+header button[aria-expanded=true]{background:var(--hdr-line)}
+header svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:root{--hdr-sub:#3d1d10;--hdr-icon:#3d1d10;--hdr-line:rgba(31,17,11,.3)}
+:root[data-mode=dark]{--hdr-sub:#4fb8ea;--hdr-icon:#98a6bd;--hdr-line:#3a4a68}
+main{max-width:1132px;margin:0 auto;padding:12px 16px 40px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+h2{font-size:16px;margin:4px 0 10px}
+.big{font-size:32px;font-weight:700;font-variant-numeric:tabular-nums}
+.mute{color:var(--mute);font-size:13px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.two b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+label{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:10px}
+input,select{display:block;width:100%;min-width:0;height:48px;margin-top:4px;padding:8px 10px;font:inherit;font-size:17px;border:1px solid var(--field-line);border-radius:8px;background:var(--field);color:var(--ink);-webkit-appearance:none;appearance:none}
+select{-webkit-appearance:auto;appearance:auto}
+button{font:inherit;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--accent-ink);background:var(--card);color:var(--accent-ink);cursor:pointer}
+button.main{width:100%;min-height:50px;background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:700}
+button.link{width:100%;margin-top:8px}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+details.opt{margin-bottom:10px}
+.err{color:var(--bad);font-size:14px;margin-top:8px}
+.msg{background:var(--warn);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+thead{display:none}
+tbody,tr,td{display:block}
+tr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+tr.late{background:var(--warn)} tr.payout{background:var(--soft)}
+td{font-size:15px;overflow-wrap:anywhere}
+td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute)}
+td.wide{grid-column:1/-1}
+td:empty{display:none}
+td.act{display:flex;gap:8px} td.act::before{display:none} td.act button{flex:1}
+.chk{display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px}
+.chk[hidden]{display:none}
+.chk input{width:22px;height:22px;margin:0;-webkit-appearance:auto;appearance:auto}
+#barMsg:not(:empty){margin-bottom:8px}
+#barMsg button{min-height:32px;margin-left:8px;padding:2px 12px}
+#recWarn{background:var(--warn);border-radius:10px;padding:12px;margin-bottom:10px;font-size:14px}
+#recWarn h3{margin:0 0 6px;font-size:15px}
+#recWarn p{margin:6px 0}
+#recWarn dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0}
+#recWarn dt{color:var(--mute)} #recWarn dd{margin:0;text-align:right;font-weight:600}
+@media(max-width:420px){header{padding:12px 10px}header div{gap:4px}header h1{font-size:16px}header h1 small{font-size:8px}header button{width:30px;height:30px}header button::after{inset:-7px -2px}}
+.ohead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.ohead h2{margin:0}
+.seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px}
+.seg button{min-height:32px;padding:3px 10px;font-size:13px;border:0;background:none;color:var(--mute);border-radius:6px}
+.seg button[aria-pressed=true]{background:var(--chip);color:var(--ink);font-weight:600}
+.bal b{display:block}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px;max-width:640px;align-items:start}
+.keys .mat{border-left:1px solid var(--line);padding-left:10px}
+.keys .mat b{padding-left:0;font-size:18px}
+.keys small{display:block;font-size:11px}
+@media(max-width:520px){.keys{grid-template-columns:1fr 1fr}.keys .mat{grid-column:1/-1;border-left:0;border-top:1px solid var(--line);padding:8px 0 0}.keys .mat b{font-size:22px}}
+.keys b{display:block;font-size:15px;padding-left:16px}
+.keys i,.akey i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px}
+.two .big{font-size:28px}
+.pie{display:flex;align-items:center;justify-content:center;gap:24px;margin:14px 0}
+.pie[hidden]{display:none}
+#pie{width:min(240px,58%);flex:none}
+#pie svg{display:block;width:100%}
+#pie text{font-size:11px;font-weight:700;fill:#fff}
+#legend{list-style:none;margin:0;padding:0;font-size:13px}
+#legend li{display:grid;grid-template-columns:10px auto;justify-content:start;column-gap:8px;align-items:center;margin:10px 0}
+#legend i{width:10px;height:10px;border-radius:2px}
+#legend b{grid-column:2;font-size:16px}
+#area{margin-top:12px;touch-action:pan-y}
+#area svg{display:block;width:100%}
+#area text{font-size:11px;fill:var(--mute)}
+.akey{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:12px;color:var(--mute)}
+#areaTip{text-align:center;margin:8px 0;min-height:2.8em}
+.ofoot{display:flex;flex-direction:column;gap:6px}
+#sMat{margin:0}
+th button{min-height:32px;padding:2px 6px;border:0;background:none;color:inherit;font:inherit;font-weight:700;white-space:nowrap}
+#sortBtn{margin-bottom:10px}
+@media(min-width:900px){#sortBtn{display:none}}
+.why summary{list-style:none;font-size:13px;font-weight:600;color:var(--accent-ink);padding:4px 0}
+.why summary::-webkit-details-marker{display:none}
+.why p{margin:2px 0;font-size:12px;line-height:1.4;color:var(--mute);white-space:normal;min-width:150px;max-width:230px}
+#impBox{border:2px solid var(--accent-ink)}
+#impTable input,#impTable select{font-size:15px;height:42px;margin:0;padding:6px}
+#impTable input[type=checkbox]{width:24px;height:24px;-webkit-appearance:auto;appearance:auto}
+#impTable input.bad{border:2px solid var(--bad);background:var(--badbg)}
+#impTable .why-bad{color:var(--bad);font-size:12px;display:block}
+#impTable tr.off{opacity:.55}
+#impOk:disabled{opacity:.45;cursor:default}
+#impCancel{margin:0}
+@media(max-width:899px){#impTable td:nth-child(3),#impTable td:nth-child(5){grid-column:1/-1}}
+@media(min-width:900px){#impTable select{min-width:150px}#impTable input[type=date]{width:150px}#impTable input.amt{width:100px}#impTable input.txt{min-width:110px}}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stats div{background:var(--soft);border:1px solid var(--soft-line);border-radius:10px;padding:8px}
+.stats span{display:block;font-size:13px;font-weight:700;color:var(--accent-ink)}
+.stats b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+.stats small{display:block;font-size:11px;color:var(--mute)}
+#retHelp summary{font-size:13px;color:var(--accent-ink)}
+.tools{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.tools .chk{margin:0}
+#editBtn{position:relative;margin-left:auto;width:22px;height:22px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:4px;background:none;color:var(--mute)}
+#editBtn::after{content:"";position:absolute;inset:-11px}
+#editBtn[hidden]{display:none}
+#editBtn[aria-pressed=true]{background:var(--chip);color:var(--ink)}
+#editBtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sel{display:none;width:18px;height:18px;margin:0 8px 0 0;vertical-align:-3px;-webkit-appearance:auto;appearance:auto}
+#table.editing input.sel{display:inline-block}
+#selBar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:8px 10px;margin-bottom:8px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+#selBar[hidden]{display:none}
+#selBar .chk{margin:0} #selBar .chk input{width:18px;height:18px}
+#selDel{margin-left:auto;min-height:36px;padding:4px 12px;color:var(--bad);border-color:var(--bad)}
+#selDel:disabled{opacity:.4;cursor:default}
+#selMsg button{min-height:32px;margin:0 0 8px 8px;padding:2px 12px}
+#table td.act button{display:flex;align-items:center;justify-content:center}
+#table td.act svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:900px){#table td.act button{display:inline-flex;width:34px;border:0;background:none;color:var(--ink);padding:0}}
+dialog{width:min(360px,90vw);border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog p{margin:0 0 8px;font-weight:600}
+dialog .row{justify-content:flex-end;margin:12px 0 0}
+#askYes{background:#b91c1c;border-color:#b91c1c;color:#fff}
+#table:not(.editing) th:last-child,#table:not(.editing) td:last-child{display:none}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:9px;background:var(--chip);color:var(--mute);margin-left:4px}
+.tag.bad{background:var(--badbg);color:var(--bad)}
+@media(min-width:900px){
+ .ofoot{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:16px;align-items:end}
+ #sMat{grid-column:2;grid-row:1;text-align:right;margin-bottom:6px}
+ #recForm{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+ #recForm>p,#recForm>#recWarn,#recForm>.err{grid-column:1/-1}
+ #recForm>button.link{margin-top:0}
+ #form{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+ #form>details,#form>.err{grid-column:1/-1}
+ #form>button.link{margin-top:0}
+ table{background:var(--card);border:1px solid var(--line);font-size:14px}
+ thead{display:table-header-group} tbody{display:table-row-group}
+ tr,tr.late,tr.payout{display:table-row}
+ th,td{display:table-cell;text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:14px}
+ th{font-size:12px;background:var(--head)}
+ td::before,td.act::before{display:none} td:empty{display:table-cell}
+ td:nth-child(1),td:nth-child(3),td:nth-child(7),td:nth-child(8){white-space:nowrap}
+ td.act{display:table-cell;white-space:nowrap} td.act button{min-height:32px;padding:3px 9px;margin-right:4px}
+}
+</style>
+</head>
+<body>
+<header><div>
+  <h1>SSY Calculator<small>Sukanya Samriddhi Calculator</small></h1>
+  <button type="button" id="addBtn" aria-expanded="false" title="Add deposit" aria-label="Add deposit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button type="button" id="recBtn" aria-expanded="false" title="Recurring deposits" aria-label="Recurring deposit calculator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 7h8M8.5 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg></button>
+  <button type="button" id="impBtn" title="Import entries (CSV)" aria-label="Import entries from a CSV file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v7h18v-7M3 13h5c0 4 8 4 8 0h5M4 7c4-5 9-4 10 4M11 8l3 3 3-3"/></svg></button>
+  <button type="button" id="tplBtn" title="Download the CSV template" aria-label="Download the empty CSV template"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4v15h15v-6M9 14c0-5 4-8 11-8M16 2l4 4-4 4"/></svg></button>
+  <button type="button" id="expBtn" title="Export all data (CSV)" aria-label="Export all data as a CSV file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M12 11v7M9 15l3 3 3-3"/></svg></button>
+  <button type="button" id="mode"></button>
+</div></header>
+<main>
+<div class="mute" id="barMsg" role="status"></div>
+<div id="messages"></div>
+<section class="box" aria-label="Overall">
+  <div class="ohead">
+    <h2>Overall</h2>
+    <div class="seg" id="seg" role="group" aria-label="Chart type">
+      <button type="button" data-chart="pie">Pie Chart</button><button type="button" data-chart="area">Area Chart</button>
+    </div>
+  </div>
+  <div class="bal"><span class="mute">Balance today</span><b class="big" id="sBal">₹0</b></div>
+  <div class="keys">
+    <div><span class="mute"><i style="background:var(--dep)"></i><span id="lDep">You deposited</span></span><b id="sDep">₹0</b></div>
+    <div><span class="mute"><i style="background:var(--int)"></i>Interest to maturity</span><b id="sInt">₹0</b></div>
+    <div class="mat"><span class="mute">Maturity amount</span><b id="sMatAmt">₹0</b><small class="mute" id="sMatDate"></small></div>
+  </div>
+  <div class="pie" id="pieBox" hidden>
+    <div id="pie"></div>
+    <ul id="legend"></ul>
+  </div>
+  <div id="areaBox" hidden>
+    <div id="area"></div>
+    <div class="akey"><span><i style="background:var(--dep)"></i>Deposited amount</span><span><i style="background:var(--int)"></i>Total balance with interest</span></div>
+    <p class="mute" id="areaTip" role="status"></p>
+  </div>
+  <div class="ofoot">
+    <div id="returns" hidden>
+      <div class="stats">
+        <div><span>Absolute</span><b id="rAbs"></b><small id="rAbsNote"></small></div>
+        <div><span>CAGR</span><b id="rCagr"></b><small id="rCagrNote"></small></div>
+        <div><span>XIRR</span><b id="rXirr"></b><small>per year</small></div>
+      </div>
+      <details id="retHelp"><summary>ⓘ What do these mean?</summary>
+        <p class="mute"><b>Absolute:</b> interest as a share of what you deposited.<br>
+        <b>CAGR:</b> yearly growth as if everything went in on your first deposit date, so it reads low when you deposit over time.<br>
+        <b>XIRR:</b> yearly return that allows for each deposit's date. Compare this one with the SSY rate.<br>
+        All three are worked out to the maturity date, using the deposits listed and the latest interest rate.</p>
+      </details>
+    </div>
+    <p class="mute" id="sMat"></p>
+  </div>
+</section>
+
+<section class="box" id="impBox" hidden aria-label="Check imported entries">
+  <h2>Check before importing</h2>
+  <p class="mute">* Deposit Date and Amount are required. Fix the red boxes here. Untick a row to leave it out. Eligible, rate, interest and principal are shown as in your file and are worked out again after import.</p>
+  <table id="impTable"></table>
+  <div class="err" id="impMsg" role="status"></div>
+  <div class="row"><button type="button" class="main" id="impOk">Import</button><button type="button" class="link" id="impCancel">Cancel</button></div>
+</section>
+
+<section class="box" id="formBox" hidden>
+  <h2 id="formTitle">Add deposit</h2>
+  <form id="form" novalidate>
+    <label>Date<input type="date" id="date" min="2018-01-01"></label>
+    <label>Amount to deposit (₹)<input type="number" id="amt" inputmode="numeric" min="50" step="50" placeholder="e.g. 5000"></label>
+    <details class="opt" id="opt"><summary>More options</summary>
+      <label>Description<input type="text" id="desc" maxlength="80"></label>
+      <label>Type<select id="type"><option>Base Investment</option><option>Top-up</option></select></label>
+    </details>
+    <button class="main" id="saveBtn">Add deposit</button>
+    <button type="button" class="link" id="cancelBtn">Cancel</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</section>
+
+<section class="box" id="recBox" hidden aria-label="Recurring deposits">
+  <h2>Recurring deposits</h2>
+  <form id="recForm" novalidate>
+    <label>Frequency<select id="freq"><option value="1">Monthly</option><option value="12">Yearly</option></select></label>
+    <label>Deposit Date<input type="date" id="recDate" min="2018-01-01"></label>
+    <label>Deposit Amount (₹)<input type="number" id="recAmt" inputmode="numeric" min="50" step="50" placeholder="e.g. 5000"></label>
+    <label>How many years will you continue this amount?<input type="number" id="recYears" inputmode="numeric" min="1" max="15" step="1" placeholder="Blank = up to 15 years"></label>
+    <label id="recOpenWrap">Account opening date (optional)<input type="date" id="recOpen" min="2018-01-01"></label>
+    <p class="mute" id="recInfo"></p>
+    <div id="recWarn" role="status" hidden></div>
+    <button class="main" id="recSave">Add Recurring Deposits</button>
+    <button type="button" class="link" id="recCancel">Cancel</button>
+    <div class="err" id="recErr" role="alert"></div>
+  </form>
+</section>
+
+<h2>My deposits</h2>
+<dialog id="ask" aria-labelledby="askText">
+  <p id="askText"></p>
+  <div class="row"><button type="button" id="askNo">Cancel</button><button type="button" id="askYes">Delete</button></div>
+</dialog>
+<input type="file" id="impFile" accept=".csv,text/csv" hidden>
+<div class="tools">
+  <label class="chk" id="chk" hidden><input type="checkbox" id="showMonths"> Show monthly interest rows</label>
+  <button type="button" id="editBtn" aria-pressed="false" title="Edit or delete entries" aria-label="Edit or delete entries" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M17.500 3.500a2.100 2.100 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></button>
+</div>
+<button type="button" id="sortBtn" hidden></button>
+<div id="selBar" hidden>
+  <label class="chk"><input type="checkbox" id="selAll"> Select all</label>
+  <span id="selCount" class="mute"></span>
+  <button type="button" id="selDel">Delete selected</button>
+</div>
+<div id="selMsg" class="mute" role="status"></div>
+<table id="table"></table>
+<p class="mute" id="note"></p>
+
+<section class="box">
+  <details><summary>Settings and backup</summary>
+    <label style="margin-top:8px">Account opening date (as in the passbook)<input type="date" id="opened" min="2018-01-01"></label>
+    <p class="mute">Your entries are saved only in this browser. Download a backup often; clearing browser data erases them.</p>
+    <div class="row">
+      <button id="backupBtn">Download backup</button>
+      <button id="restoreBtn">Restore backup</button>
+      <button id="clearBtn">Delete all</button>
+    </div>
+    <div class="err" id="dataMsg" role="status"></div>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <h2>Interest rate change</h2>
+    <p class="mute" id="rates"></p>
+    <label>From month<input type="month" id="rMonth"></label>
+    <label>Rate (% a year)<input type="number" id="rRate" inputmode="decimal" min="0" max="20" step="0.05"></label>
+    <button id="rateBtn">Save rate</button>
+    <div class="err" id="rateErr" role="alert"></div>
+  </details>
+</section>
+<p class="mute">An estimate, not an official statement. Interest is worked out on the balance on the 5th of each month and added on 31 March. Deposit by the 5th to earn for that month. Limit ₹250 to ₹1,50,000 a year. Withdrawals, early closure and penalties are not included.</p>
+</main>
+
+<script id="engine">
+/* Sukanya Samriddhi Account Scheme, 2019:
+   month interest = lowest balance from close of the 5th to month end x rate / 12;
+   yearly total (Apr-Mar) rounded to the rupee and credited on 31 March.
+   Rates are held in hundredths of a percent so the sums stay whole numbers. */
+var SSY=(function(){
+  var UNIT=120000,MIN_FY=250,MAX_FY=150000;
+  function parse(s){var p=s.split("-");return{y:+p[0],m:+p[1],d:+p[2]};}
+  function pad(n){return String(n).padStart(2,"0");}
+  function iso(y,m,d){return y+"-"+pad(m)+"-"+pad(d);}
+  function daysIn(y,m){return new Date(Date.UTC(y,m,0)).getUTCDate();}
+  function miDate(s){var p=parse(s);return p.y*12+p.m-1;}
+  function fromMi(i){return{y:Math.floor(i/12),m:i%12+1};}
+  function fyOfMi(i){var t=fromMi(i);return t.m>=4?t.y:t.y-1;}
+  function fyOf(s){return fyOfMi(miDate(s));}
+  function addMonths(s,n){var p=parse(s),t=fromMi(miDate(s)+n);return iso(t.y,t.m,Math.min(p.d,daysIn(t.y,t.m)));}
+  function maturityDate(start){return addMonths(start,252);}
+  function lastDepositDate(start){var p=parse(addMonths(start,180)),t=new Date(Date.UTC(p.y,p.m-1,p.d-1));
+    return iso(t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate());}
+  function rateFor(rates,i){var r=rates[0].rate;rates.forEach(function(x){if(miDate(x.from)<=i)r=x.rate;});return r;}
+
+  function calculate(input){
+    var start=input.start,maturity=maturityDate(start),lastDep=lastDepositDate(start);
+    var rates=input.rates.slice().sort(function(a,b){return a.from<b.from?-1:1;});
+    var used={},deps=input.deposits.slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;})
+    .map(function(d){
+      var o=Object.assign({},d);o.problem="";o.accepted=d.amount;
+      if(d.date<start){o.problem="Before account opening";o.accepted=0;}
+      else if(d.date>lastDep){o.problem="After 15-year deposit period";o.accepted=0;}
+      else{var fy=fyOf(d.date),u=used[fy]||0;
+        o.accepted=Math.max(0,Math.min(d.amount,MAX_FY-u));used[fy]=u+o.accepted;
+        if(o.accepted<d.amount)o.problem="₹"+(d.amount-o.accepted).toLocaleString("en-IN")+" over yearly limit";}
+      o.eligible=parse(d.date).d<=5;return o;});
+    var u=parse(input.upTo),last=miDate(input.upTo)-(u.d===daysIn(u.y,u.m)?0:1);
+    last=Math.min(last,miDate(maturity)-1);
+    var credited=0,units=0,totalInterest=0,months=[],payouts={};
+    for(var i=miDate(start);i<=last;i++){
+      var t=fromMi(i),cutoff=iso(t.y,t.m,5),R=rateFor(rates,i),bp=Math.round(R*100),bal=credited;
+      deps.forEach(function(d){if(d.date<=cutoff)bal+=d.accepted;});
+      units+=bal*bp;
+      months.push({y:t.y,m:t.m,balance:bal,rate:R,interest:bal*bp/UNIT});
+      if(t.m===3||i===miDate(maturity)-1){
+        var paid=Math.floor((units+UNIT/2)/UNIT);units=0;credited+=paid;totalInterest+=paid;
+        payouts[i]=paid;}
+    }
+    totalInterest+=units/UNIT;
+    deps.forEach(function(d){d.rate=rateFor(rates,miDate(d.date));});
+    var principal=deps.reduce(function(s,d){return s+(d.date<=input.upTo?d.accepted:0);},0);
+    var balanceToday=deps.reduce(function(s,d){return s+(d.date<=input.today?d.accepted:0);},0);
+    var t0=parse(input.today),lastMarch=iso(t0.m>=4?t0.y:t0.y-1,3,31);
+    if(lastMarch>=start&&lastMarch<input.today)
+      balanceToday+=calculate(Object.assign({},input,{upTo:lastMarch,today:start})).totalInterest;
+    return{deposits:deps,months:months,payouts:payouts,principal:principal,totalInterest:totalInterest,
+      closing:principal+totalInterest,balanceToday:balanceToday,maturity:maturity,lastDeposit:lastDep};
+  }
+
+  /* one row per deposit, plus months without an on-time deposit and 31 March credits */
+  function ledger(r,today){
+    var rows=[],seen={},total=0;
+    r.months.forEach(function(m){
+      var key=m.y+"-"+pad(m.m),i=m.y*12+m.m-1;
+      var inMonth=r.deposits.filter(function(d){return d.date.slice(0,7)===key;});
+      var onTime=inMonth.filter(function(d){return d.eligible&&d.accepted>0;});
+      var carrier=onTime[onTime.length-1];
+      inMonth.forEach(function(d){seen[d.id]=1;total+=d.accepted;
+        rows.push({kind:"dep",dep:d,interest:d===carrier?m.interest:0,total:total,
+          shared:d!==carrier&&d.eligible&&d.accepted>0});});
+      /* no deposit by the 5th: once that day has passed, show this month's interest
+         on the last late deposit of the previous month, which starts earning now */
+      var prev=m.m===1?(m.y-1)+"-12":m.y+"-"+pad(m.m-1);
+      var late=rows.filter(function(x){return x.kind==="dep"&&x.dep.date.slice(0,7)===prev&&!x.dep.eligible&&x.dep.accepted>0;});
+      var host=late.sort(function(a,b){return a.dep.date<b.dep.date?-1:a.dep.date>b.dep.date?1:0;})[late.length-1];
+      if(!carrier&&host&&today>key+"-05"){host.interest=m.interest;host.moved={y:m.y,m:m.m,balance:m.balance};}
+      else if(!carrier&&m.balance>0)rows.push({kind:"month",y:m.y,m:m.m,rate:m.rate,interest:m.interest,total:total});
+      if(r.payouts[i]>0){total+=r.payouts[i];
+        rows.push({kind:"payout",y:m.y,m:m.m,rate:m.rate,amount:r.payouts[i],total:total});}
+    });
+    r.deposits.forEach(function(d){if(!seen[d.id]){total+=d.accepted;
+      rows.push({kind:"dep",dep:d,interest:null,total:total});}});
+    return rows;
+  }
+  return{calculate:calculate,ledger:ledger,addMonths:addMonths,fyOf:fyOf,daysIn:daysIn,iso:iso,lastDepositDate:lastDepositDate,MIN_FY:MIN_FY};
+})();
+</script>
+
+<script id="ui">
+(function(){
+var KEY="ssy.simple.v1",FIRST="2018-01-01";
+var $=function(id){return document.getElementById(id);};
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+var BASE_RATES=[["2018-01-01",8.1],["2018-10-01",8.5],["2019-07-01",8.4],["2020-04-01",7.6],["2023-04-01",8.0],["2024-01-01",8.2]]
+  .map(function(x){return{from:x[0],rate:x[1]};});
+function fmt(s){var p=s.split("-");return p[2]+"-"+MON[+p[1]-1]+"-"+p[0];}
+function money(n,dec){return "₹"+n.toLocaleString("en-IN",{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return "&#"+c.charCodeAt(0)+";";});}
+function today(){var d=new Date();return SSY.iso(d.getFullYear(),d.getMonth()+1,d.getDate());}
+function isDate(s){if(typeof s!=="string"||!/^20\d\d-\d\d-\d\d$/.test(s))return false;
+  var p=s.split("-");return +p[1]>=1&&+p[1]<=12&&+p[2]>=1&&+p[2]<=SSY.daysIn(+p[0],+p[1]);}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
+
+/* accept only well-formed saved or restored data */
+function clean(s){
+  if(!s||!Array.isArray(s.deposits))return null;
+  var deps=[];
+  for(var i=0;i<s.deposits.length;i++){var d=s.deposits[i];
+    if(!d||!isDate(d.date)||!(d.amount>0)||typeof d.amount!=="number"||!isFinite(d.amount))return null;
+    deps.push({id:uid(),date:d.date,amount:d.amount,desc:String(d.desc||"").slice(0,80),
+      type:d.type==="Top-up"?"Top-up":"Base Investment"});}
+  var rates=(Array.isArray(s.rates)?s.rates:[]).filter(function(r){
+    return r&&isDate(r.from)&&typeof r.rate==="number"&&r.rate>=0&&r.rate<=20;});
+  return{opened:isDate(s.opened)?s.opened:"",deposits:deps,rates:rates};
+}
+var state={opened:"",deposits:[],rates:[]},editing=null,rows=[],summary=[],picked={},asked=null,removed=[],newestFirst=true,armed=null,armTimer=0,storageOk=true,unreadable=false;
+try{var raw=localStorage.getItem(KEY);
+  if(raw){var c=clean(JSON.parse(raw));if(c)state=c;else unreadable=true;}}catch(e){unreadable=true;}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));storageOk=true;unreadable=false;}catch(e){storageOk=false;}}
+
+/* built-in rates, overridden by the ones the person entered */
+function allRates(){
+  var map={};BASE_RATES.concat(state.rates).forEach(function(r){map[r.from]=r.rate;});
+  return Object.keys(map).sort().map(function(k){return{from:k,rate:map[k]};});
+}
+function startDate(){
+  if(state.opened)return state.opened;
+  var d=state.deposits.map(function(x){return x.date;}).sort()[0];
+  return d||today();
+}
+
+function why(x){
+  var d=x.dep;if(d.eligible||!(d.accepted>0))return "";
+  var p=d.date.split("-"),y=+p[0],m=+p[1],ny=m===12?y+1:y,nm=m===12?1:m+1;
+  var late="Deposited after the 5th of "+MON[m-1]+", so it earns nothing for "+MON[m-1]+". ";
+  if(x.moved)return late+money(x.interest,2)+" is the interest for "+MON[x.moved.m-1]+"-"+x.moved.y+" on "+money(x.moved.balance)+
+    ". It is shown here because no new deposit was made by the 5th of "+MON[x.moved.m-1]+".";
+  return late+"It earns from "+MON[nm-1]+"-"+ny+". That interest is shown on a deposit made by the 5th of "+MON[nm-1]+
+    ", or here after that day if there is none.";
+}
+var PENCIL="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M11 5H6a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-5M17.500 3.500a2.100 2.100 0 0 1 3 3L12 15l-4 1 1-4z'/></svg>";
+var TRASH="<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'/></svg>";
+function chosen(){return state.deposits.filter(function(d){return picked[d.id];});}
+function paintSel(){
+  var sel=chosen(),n=sel.length,all=n>0&&n===state.deposits.length,on=$("table").classList.contains("editing");
+  $("selBar").hidden=!on||!state.deposits.length;
+  $("selCount").textContent=n+" selected";$("selDel").disabled=!n;
+  $("selAll").checked=all;$("selAll").indeterminate=n>0&&!all;
+  [].forEach.call($("table").querySelectorAll("input[data-sel]"),function(c){c.checked=!!picked[c.dataset.sel];});
+}
+function selectAll(on){picked={};if(on)state.deposits.forEach(function(d){picked[d.id]=1;});paintSel();}
+function askDelete(list){
+  if(!list.length||$("ask").open)return;
+  asked=list;
+  $("askText").textContent=list.length===1?"Do you want to delete this item? "+money(list[0].amount)+" of "+fmt(list[0].date)+" (1 selected)":
+    "Do you want to delete the selected items? ("+list.length+" selected)";
+  $("ask").showModal();$("askNo").focus();
+}
+function cell(label,value,cls){return "<td data-l='"+label+"'"+(cls?" class='"+cls+"'":"")+">"+value+"</td>";}
+function tr(cls,cells){return "<tr class='"+cls+"'>"+cells.join("")+"</tr>";}
+
+function returns(paid,principal,closing,end){
+  var yrs=function(d){return (Date.parse(end)-Date.parse(d))/864e5/365;};
+  var first=yrs(paid[0].date),lo=-0.99,hi=10;
+  for(var i=0;i<100;i++){var mid=(lo+hi)/2;
+    var v=paid.reduce(function(s,d){return s+d.accepted*Math.pow(1+mid,yrs(d.date));},0);
+    if(v>closing)hi=mid;else lo=mid;}
+  return{abs:closing/principal-1,cagr:first>=1?Math.pow(closing/principal,1/first)-1:null,xirr:lo};
+}
+var chartData=null;
+function donut(share){
+  var c=2*Math.PI*70,cut=c*share/100,gap=share>0&&share<100?2:0;
+  function ring(colour,from,len){return "<circle cx='100' cy='100' r='70' fill='none' stroke='var("+colour+")' stroke-width='48' stroke-dasharray='"+
+    Math.max(0,len-gap)+" "+c+"' stroke-dashoffset='"+(-from)+"' transform='rotate(-90 100 100)'/>";}
+  function label(pct,mid){if(pct<6)return "";var a=mid/100*2*Math.PI;
+    return "<text x='"+(100+70*Math.sin(a))+"' y='"+(104-70*Math.cos(a))+"' text-anchor='middle'>"+pct.toFixed(1)+"%</text>";}
+  return "<svg viewBox='0 0 200 200' role='img' aria-label='Pie chart: deposited "+(100-share).toFixed(1)+"%, interest "+share.toFixed(1)+"%'>"+
+    ring("--int",0,cut)+ring("--dep",cut,c-cut)+label(share,share/2)+label(100-share,share+(100-share)/2)+"</svg>";
+}
+/* opening, every 31 March and maturity, with no deposits beyond those entered */
+function growth(m,start){
+  var pts=[{date:start,dep:0,bal:0}],paid=0;
+  var at=function(date){return m.deposits.reduce(function(s,d){return s+(d.date<=date?d.accepted:0);},0);};
+  Object.keys(m.payouts).map(Number).sort(function(a,b){return a-b;}).forEach(function(i){
+    var y=Math.floor(i/12),mo=i%12+1,date=SSY.iso(y,mo,SSY.daysIn(y,mo));
+    paid+=m.payouts[i];
+    if(mo!==3)date=m.maturity;
+    var d=at(date);pts.push({date:date,dep:d,bal:d+paid});});
+  var last=pts[pts.length-1];
+  if(last.date<m.maturity){var d=at(m.maturity);pts.push({date:m.maturity,dep:d,bal:d+paid});}
+  return pts;
+}
+function short(v){return v>=1e7?+(v/1e7).toFixed(1)+"Cr":v>=1e5?+(v/1e5).toFixed(1)+"L":v>=1000?+(v/1000).toFixed(1)+"K":String(v);}
+function drawArea(){
+  var box=$("area"),pts=chartData;
+  if(!pts||$("areaBox").hidden)return;
+  var W=box.clientWidth,H=W<500?220:280,L=42,R=10,T=10,B=22;
+  var t0=Date.parse(pts[0].date),t1=Date.parse(pts[pts.length-1].date),top=pts[pts.length-1].bal||1;
+  var pow=Math.pow(10,Math.floor(Math.log10(top/4))),step=[1,2,2.5,5,10].map(function(n){return n*pow;}).filter(function(v){return v*4>=top;})[0],max=step*4;
+  var X=function(d){return L+(Date.parse(d)-t0)/(t1-t0)*(W-L-R);},Y=function(v){return T+(1-v/max)*(H-T-B);};
+  var s="<svg viewBox='0 0 "+W+" "+H+"' height='"+H+"' role='img' aria-label='Area chart: balance grows to "+money(top)+" by "+fmt(pts[pts.length-1].date)+"'>";
+  for(var i=0;i<=4;i++)s+="<line x1='"+L+"' x2='"+(W-R)+"' y1='"+Y(step*i)+"' y2='"+Y(step*i)+"' stroke='var(--line)'/><text x='"+(L-6)+"' y='"+(Y(step*i)+4)+"' text-anchor='end'>"+short(step*i)+"</text>";
+  var y0=+pts[0].date.slice(0,4),y1=+pts[pts.length-1].date.slice(0,4),gap=Math.max(1,Math.ceil((y1-y0)/(W<500?4:7)));
+  for(var y=y0+1;y<=y1;y+=gap)s+="<text x='"+Math.min(X(y+"-01-01"),W-R-14)+"' y='"+(H-6)+"' text-anchor='middle'>"+y+"</text>";
+  [["bal","--int"],["dep","--dep"]].forEach(function(k){
+    var line=pts.map(function(p){return X(p.date).toFixed(1)+","+Y(p[k[0]]).toFixed(1);}).join(" L");
+    s+="<path d='M"+line+" L"+X(pts[pts.length-1].date)+","+Y(0)+" L"+X(pts[0].date)+","+Y(0)+"Z' fill='var("+k[1]+")' fill-opacity='.28'/><path d='M"+line+"' fill='none' stroke='var("+k[1]+")' stroke-width='2'/>";});
+  box.innerHTML=s+"<line id='cross' y1='"+T+"' y2='"+(H-B)+"' stroke='var(--mute)' stroke-dasharray='3 3' visibility='hidden'/></svg>";
+  box.onpointermove=box.onpointerdown=function(e){
+    var x=e.clientX-box.getBoundingClientRect().left,best=pts[0];
+    pts.forEach(function(p){if(Math.abs(X(p.date)-x)<Math.abs(X(best.date)-x))best=p;});
+    var c=$("cross");c.setAttribute("x1",X(best.date));c.setAttribute("x2",X(best.date));c.setAttribute("visibility","visible");
+    $("areaTip").textContent=fmt(best.date)+": deposited "+money(best.dep)+", balance "+money(best.bal);};
+  $("areaTip").textContent="Counts only the deposits entered. Tap the chart to see a year.";
+}
+function showChart(){
+  var area=look.chart==="area",has=!!chartData;
+  $("pieBox").hidden=!has||area;$("areaBox").hidden=!has||!area;
+  [].forEach.call($("seg").children,function(b){b.setAttribute("aria-pressed",b.dataset.chart===(area?"area":"pie"));});
+  drawArea();
+}
+function render(){
+  var now=today(),fy=SSY.fyOf(now),start=startDate(),rates=allRates();
+  var latest=state.deposits.map(function(d){return d.date;}).sort().pop()||now;
+  var endFy=Math.max(fy,SSY.fyOf(latest)),upTo=SSY.iso(endFy+1,3,31);
+  var input={start:start,upTo:upTo,today:now,deposits:state.deposits,rates:rates};
+  var r=SSY.calculate(input);
+  $("opened").value=state.opened;
+  $("sBal").textContent=money(r.balanceToday);
+  var has=state.deposits.length>0;
+  var m=SSY.calculate(Object.assign({},input,{upTo:r.maturity}));
+  $("lDep").textContent=latest>now?"Total incl. planned":"You deposited";
+  $("sDep").textContent=money(m.principal);
+  $("sInt").textContent=money(m.totalInterest);
+  $("sMatAmt").textContent=money(m.closing);
+  $("sMatDate").textContent=has?"on "+fmt(r.maturity):"";
+  var total=m.closing,share=total>0?m.totalInterest/total*100:0;
+  chartData=null;
+  if(total>0){
+    chartData=growth(m,start);
+    $("pie").innerHTML=donut(share);
+    $("legend").innerHTML="<li><i style='background:var(--dep)'></i>Deposited<b>"+(100-share).toFixed(1)+"%</b></li><li><i style='background:var(--int)'></i>Interest<b>"+share.toFixed(1)+"%</b></li>";
+  }
+  $("sMat").textContent=has?"ⓘ At maturity, counting only the deposits listed, at the latest rate of "+rates[rates.length-1].rate+"%.":"Tap + to add your first deposit, or import a file.";
+  showChart();
+
+  var paid=m.deposits.filter(function(d){return d.accepted>0&&d.date<=r.maturity;});
+  $("returns").hidden=!(paid.length&&m.totalInterest>0);
+  summary=[];
+  if(has){
+    summary=[["Balance today",r.balanceToday],[$("lDep").textContent,m.principal],["Interest to maturity",m.totalInterest],["Maturity amount",m.closing],
+      ["Maturity date",fmt(r.maturity)],["Account opening date used",fmt(start)],["Latest interest rate %",rates[rates.length-1].rate]];
+  }
+  if(!$("returns").hidden){
+    var res=returns(paid,m.principal,m.closing,r.maturity),pc=function(v){return v===null?"–":(v*100).toFixed(2)+"%";};
+    $("rAbs").textContent=pc(res.abs);$("rAbsNote").textContent=money(m.totalInterest)+" gain";
+    $("rCagr").textContent=pc(res.cagr);$("rCagrNote").textContent=res.cagr===null?"needs 1 year":"per year";
+    $("rXirr").textContent=pc(res.xirr);
+    summary.push(["Absolute return",pc(res.abs)],["CAGR",pc(res.cagr)],["XIRR",pc(res.xirr)]);
+  }
+  var msgs=[];
+  if(unreadable)msgs.push("Saved data could not be read. Restore a backup before adding entries.");
+  if(!storageOk)msgs.push("This browser is blocking storage. Entries will be lost when you close the page.");
+  if(state.deposits.length&&!state.opened)msgs.push("Set the account opening date in Settings. For now your first deposit date is used.");
+  if(r.deposits.some(function(d){return d.problem;}))msgs.push("Some amounts break a scheme limit and are not counted. See the red labels.");
+  var low=[];
+  for(var y=SSY.fyOf(start);y<fy&&y<=SSY.fyOf(r.lastDeposit);y++){
+    var sum=r.deposits.reduce(function(a,d){return a+(SSY.fyOf(d.date)===y?d.accepted:0);},0);
+    if(sum<SSY.MIN_FY)low.push(y+"-"+String(y+1).slice(2));}
+  if(state.deposits.length&&low.length)msgs.push("Below the ₹250 yearly minimum in FY "+low.join(", ")+".");
+  $("messages").innerHTML=msgs.map(function(x){return "<div class='msg'>"+esc(x)+"</div>";}).join("");
+
+  rows=state.deposits.length?SSY.ledger(r,now):[];
+  var heads=["Deposit Date","Description","Amount","Type","Eligible","Interest Rate","Interest Earned","Principal Invested","Actions"];
+  var showMonths=$("showMonths").checked;$("chk").hidden=!rows.length;$("editBtn").hidden=!state.deposits.length;
+  function key(x){if(x.kind==="dep")return x.dep.date;
+    return x.y+"-"+String(x.m).padStart(2,"0")+(x.kind==="payout"?"-32":"-"+SSY.daysIn(x.y,x.m));}
+  var list=rows.filter(function(x){return showMonths||x.kind!=="month";})
+    .sort(function(a,b){return key(a)<key(b)?-1:key(a)>key(b)?1:0;});
+  if(newestFirst)list.reverse();
+  var arrow=newestFirst?" ▼":" ▲",order=newestFirst?"newest first":"oldest first";
+  $("sortBtn").hidden=!rows.length;$("sortBtn").textContent="Sort by date: "+order+arrow;
+  var html=list.map(function(x){
+    if(x.kind==="payout"){var planned=x.y+"-"+String(x.m).padStart(2,"0")+"-31">now;
+      return tr("payout",[cell("Deposit Date",SSY.daysIn(x.y,x.m)+"-"+MON[x.m-1]+"-"+x.y),
+        cell("Description","Yearly interest"+(planned?"<span class='tag'>Projected</span>":"")),
+        cell("Amount",money(x.amount)),cell("Type","Payout"),cell("Eligible",""),cell("Interest Rate",""),
+        cell("Interest Earned",""),cell("Principal Invested",money(x.total)),cell("Actions","")]);}
+    if(x.kind==="month")return tr("",[cell("Deposit Date",MON[x.m-1]+"-"+x.y),cell("Description","Monthly interest"+(x.y+"-"+String(x.m).padStart(2,"0")>now.slice(0,7)?"<span class='tag'>Projected</span>":"")),
+        cell("Amount",""),cell("Type",""),cell("Eligible",""),cell("Interest Rate",x.rate+"%"),
+        cell("Interest Earned",money(x.interest,2)),cell("Principal Invested",money(x.total)),cell("Actions","")]);
+    var d=x.dep,tags="";
+    if(d.date>now)tags+="<span class='tag'>Planned</span>";
+    if(d.problem)tags+="<span class='tag bad'>"+esc(d.problem)+"</span>";
+    if(x.shared)tags+="<span class='tag'>Interest shown on another entry this month</span>";
+    return tr(d.eligible?"":"late",[cell("Deposit Date","<input type='checkbox' class='sel' data-sel='"+d.id+"' aria-label='Select deposit of "+fmt(d.date)+"'"+(picked[d.id]?" checked":"")+">"+fmt(d.date)),cell("Description",esc(d.desc||"Deposit")+tags),
+      cell("Amount","<b>"+money(d.amount)+"</b>"),cell("Type",d.type),cell("Eligible",d.eligible?"YES":"NO"),
+      cell("Interest Rate",d.rate+"%"),cell("Interest Earned",(x.interest===null?"–":money(x.interest,2))+
+        (why(x)?"<details class='why'><summary title='"+esc(why(x))+"'>ⓘ Why?</summary><p>"+esc(why(x))+"</p></details>":"")),
+      cell("Principal Invested",money(x.total)),
+      cell("Actions","<button type='button' data-act='edit' data-id='"+d.id+"' title='Edit' aria-label='Edit'>"+PENCIL+"</button><button type='button' data-act='del' data-id='"+d.id+"' title='Delete' aria-label='Delete'>"+TRASH+"</button>","act wide")]);
+  }).join("");
+  $("table").innerHTML=rows.length?"<thead><tr>"+heads.map(function(h,i){return i?"<th>"+h+"</th>":"<th aria-sort='"+(newestFirst?"descending":"ascending")+"'><button type='button' data-sort='1' title='Change date order'>"+h+arrow+"</button></th>";}).join("")+"</tr></thead><tbody>"+html+"</tbody>":"";
+  paintSel();
+  $("note").textContent=rows.length?"Eligible NO (yellow) means deposited after the 5th, so it earns from next month. Tap ⓘ Why? on such an entry for the explanation. Interest Earned is that month's interest on the whole balance. Principal Invested includes interest already added. Tick the box above to see the months without a deposit.":"No deposits yet.";
+  $("rates").textContent="Latest rate: "+rates[rates.length-1].rate+"% from "+fmt(rates[rates.length-1].from)+". Add a new one only when the government changes it.";
+}
+
+/* two taps instead of a pop-up, which some browsers and previews block */
+function disarm(){clearTimeout(armTimer);if(armed){armed.b.textContent=armed.text;armed=null;}}
+function sure(b,label){
+  if(armed&&armed.b===b){disarm();return true;}
+  disarm();armed={b:b,text:b.textContent};b.textContent=label;armTimer=setTimeout(disarm,5000);return false;}
+function note(text){$("dataMsg").textContent=text;}
+/* one set of rules for typed and imported entries */
+function problem(date,amt){
+  var start=state.opened;
+  if(!isDate(date))return{f:"date",t:"Enter the deposit date."};
+  if(date<FIRST)return{f:"date",t:"Choose a date from 2018 onwards."};
+  if(!(amt>0))return{f:"amt",t:"Enter the amount."};
+  if(amt%50!==0)return{f:"amt",t:"Use a multiple of ₹50."};
+  if(start&&date<start)return{f:"date",t:"Before the account opening date."};
+  if(start&&date>SSY.lastDepositDate(start))return{f:"date",t:"Deposits are allowed only until "+fmt(SSY.lastDepositDate(start))+"."};
+  return null;
+}
+function openForm(){closeRec();closeImport();$("formBox").hidden=false;$("addBtn").setAttribute("aria-expanded","true");$("barMsg").textContent="";
+  $("formBox").scrollIntoView({behavior:"smooth"});}
+function closeForm(){clearForm();$("formBox").hidden=true;$("addBtn").setAttribute("aria-expanded","false");}
+function clearForm(){editing=null;$("date").value=today();$("amt").value="";$("desc").value="";$("type").value="Base Investment";
+  $("formTitle").textContent="Add deposit";$("saveBtn").textContent="Add deposit";$("opt").open=false;$("err").textContent="";}
+
+$("form").addEventListener("submit",function(e){e.preventDefault();
+  var date=$("date").value,amt=Number($("amt").value),bad=problem(date,amt),err=bad?bad.t:"";
+  $("err").textContent=err;if(err)return;
+  var d={id:editing||uid(),date:date,amount:amt,desc:$("desc").value.trim(),type:$("type").value};
+  if(editing)state.deposits=state.deposits.map(function(x){return x.id===editing?d:x;});
+  else state.deposits.push(d);
+  var was=editing;save();closeForm();render();
+  $("barMsg").className="mute";$("barMsg").textContent=was?"Changes saved.":"Deposit added.";});
+$("cancelBtn").onclick=closeForm;
+$("addBtn").onclick=function(){if($("formBox").hidden){clearForm();openForm();$("amt").focus({preventScroll:true});}else closeForm();};
+$("seg").onclick=function(e){var b=e.target.closest("button[data-chart]");if(!b)return;look.chart=b.dataset.chart;saveLook();showChart();};
+window.addEventListener("resize",drawArea);
+
+$("table").addEventListener("click",function(e){
+  if(e.target.closest("button[data-sort]")){toggleSort();return;}
+  var b=e.target.closest("button[data-act]");if(!b)return;
+  var d=state.deposits.find(function(x){return x.id===b.dataset.id;});if(!d)return;
+  if(b.dataset.act==="del"){
+    askDelete([d]);
+  }else{
+    editing=d.id;$("date").value=d.date;$("amt").value=d.amount;$("desc").value=d.desc;$("type").value=d.type;$("opt").open=true;
+    $("formTitle").textContent="Edit deposit";$("saveBtn").textContent="Save changes";$("cancelBtn").hidden=false;
+    openForm();}
+});
+
+$("showMonths").onchange=render;
+$("editBtn").onclick=function(){
+  var on=$("table").classList.toggle("editing");this.setAttribute("aria-pressed",on);
+  if(!on){disarm();if(editing)closeForm();picked={};$("selMsg").textContent="";}
+  paintSel();};
+$("table").addEventListener("change",function(e){
+  var t=e.target;
+  if(t.dataset.sel){if(t.checked)picked[t.dataset.sel]=1;else delete picked[t.dataset.sel];paintSel();}});
+$("selAll").onchange=function(){selectAll(this.checked);};
+$("selDel").onclick=function(){askDelete(chosen());};
+$("askNo").onclick=function(){$("ask").close();};
+$("askYes").onclick=function(){
+  var ids={};asked.forEach(function(d){ids[d.id]=1;delete picked[d.id];});
+  removed=state.deposits.filter(function(d){return ids[d.id];});
+  state.deposits=state.deposits.filter(function(d){return !ids[d.id];});
+  $("ask").close();if(ids[editing])closeForm();save();render();
+  $("selMsg").innerHTML=removed.length+(removed.length===1?" item":" items")+" deleted. <button type='button' id='undoDel'>Undo</button>";};
+$("selMsg").addEventListener("click",function(e){
+  if(e.target.id!=="undoDel")return;
+  state.deposits=state.deposits.concat(removed);removed=[];save();render();$("selMsg").textContent="Restored.";});
+document.addEventListener("keydown",function(e){
+  if(e.key!=="Delete"&&e.key!=="Backspace")return;
+  var t=e.target;
+  if(t.tagName==="TEXTAREA"||t.tagName==="SELECT"||(t.tagName==="INPUT"&&t.type!=="checkbox"))return;
+  var sel=chosen();if(!sel.length)return;
+  e.preventDefault();askDelete(sel);});
+function toggleSort(){newestFirst=!newestFirst;render();}
+$("sortBtn").onclick=toggleSort;
+$("opened").onchange=function(){
+  if(this.value===""||(isDate(this.value)&&this.value>=FIRST&&this.value<=today())){state.opened=this.value;save();render();}};
+
+function download(name,text,mime){
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:mime}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
+$("backupBtn").onclick=function(){download("ssy-backup-"+today()+".json",JSON.stringify(state,null,1),"application/json");};
+var pending=null;
+function applyRestore(){state=pending;pending=null;$("restoreBtn").textContent="Restore backup";note("Backup restored.");save();clearForm();render();}
+$("restoreBtn").onclick=function(){if(pending)applyRestore();else $("file").click();};
+$("file").onchange=function(){
+  var f=this.files[0],input=this;if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    var c=null;try{c=clean(JSON.parse(reader.result));}catch(e){}
+    input.value="";
+    if(!c){note("This is not a valid backup file.");return;}
+    pending=c;
+    if(state.deposits.length){note("This replaces your current entries with "+c.deposits.length+" from the backup. Tap Restore backup again to confirm.");
+      $("restoreBtn").textContent="Confirm restore";return;}
+    applyRestore();};
+  reader.readAsText(f);};
+$("expBtn").onclick=function(){
+  if(!state.deposits.length){$("barMsg").className="mute";$("barMsg").textContent="Nothing to export yet.";return;}
+  function q(v){var s=String(v);if(typeof v==="string"&&/^[=+\-@\t\r]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+  var out=[["SSY Calculator export",fmt(today())],[],["Overall"]].concat(summary,[[],["Year by year"],["Date","Deposited","Balance"]]);
+  (chartData||[]).forEach(function(x){out.push([fmt(x.date),x.dep,x.bal]);});
+  out.push([],["My deposits"],["Deposit Date","Description","Amount","Type","Eligible","Interest Rate","Interest Earned","Principal Invested","Note"]);
+  rows.forEach(function(x){
+    if(x.kind==="dep")out.push([fmt(x.dep.date),x.dep.desc,x.dep.amount,x.dep.type,x.dep.eligible?"YES":"NO",x.dep.rate,
+      x.interest===null?"":x.interest.toFixed(2),x.total,why(x)]);
+    else out.push([MON[x.m-1]+"-"+x.y,x.kind==="payout"?"Yearly interest":"Monthly interest",x.amount||"",
+      x.kind==="payout"?"Payout":"","",x.rate,x.interest===undefined?"":x.interest.toFixed(2),x.total,""]);});
+  download("ssy-export-"+today()+".csv","\ufeff"+out.map(function(r){return r.map(q).join(",");}).join("\r\n"),"text/csv");};
+$("clearBtn").onclick=function(){if(!sure(this,"Tap again to delete all"))return;
+  state.deposits=[];save();clearForm();render();};
+$("rateBtn").onclick=function(){
+  var m=$("rMonth").value,v=Number($("rRate").value);
+  if(!isDate(m+"-01")||$("rRate").value===""||!(v>=0&&v<=20)){$("rateErr").textContent="Choose a month and a rate from 0 to 20.";return;}
+  $("rateErr").textContent="";
+  state.rates=state.rates.filter(function(x){return x.from!==m+"-01";});state.rates.push({from:m+"-01",rate:v});
+  save();render();};
+
+/* ---------- import ---------- */
+var HEAD=["Deposit Date *","Description","Amount*","Type","Eligible","Interest Rate","Interest Earned","Principal Invested"];
+var imp=[];
+$("tplBtn").onclick=function(){download("ssy-import-template.csv","\ufeff"+HEAD.join(",")+"\r\n","text/csv");};
+$("impBtn").onclick=function(){$("impFile").click();};
+
+function parseCSV(text){
+  text=text.replace(/^\ufeff/,"");
+  var sep=text.split("\n")[0].indexOf("\t")>=0?"\t":",",out=[],row=[],v="",q=false;
+  for(var i=0;i<text.length;i++){var c=text[i];
+    if(q){if(c!=='"')v+=c;else if(text[i+1]==='"'){v+='"';i++;}else q=false;}
+    else if(c==='"'&&v==="")q=true;
+    else if(c===sep){row.push(v);v="";}
+    else if(c==="\n"){row.push(v);out.push(row);row=[];v="";}
+    else if(c!=="\r")v+=c;}
+  if(v!==""||row.length){row.push(v);out.push(row);}
+  return out;
+}
+/* accepts 10-Nov-2026, 10/11/2026, 10-11-26 (day first) and 2026-11-10 */
+function toDate(s){
+  s=String(s).trim();var m,y,mo,d;
+  if((m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/))){y=+m[1];mo=+m[2];d=+m[3];}
+  else if((m=s.match(/^(\d{1,2})[-\/. ]([A-Za-z]{3,9}|\d{1,2})[-\/. ,]+(\d{4}|\d{2})$/))){
+    d=+m[1];y=+m[3];if(y<100)y+=2000;
+    mo=/^\d/.test(m[2])?+m[2]:MON.map(function(x){return x.toLowerCase();}).indexOf(m[2].slice(0,3).toLowerCase())+1;}
+  else return "";
+  var iso=SSY.iso(y,mo,d);return isDate(iso)?iso:"";
+}
+function toAmount(s){s=String(s).replace(/₹|rs\.?|inr|,|\s/gi,"");return /^\d+(\.\d+)?$/.test(s)?Number(s):"";}
+
+function readImport(text){
+  if(text.slice(0,2)==="PK")return "This is an Excel file. In Excel use Save As, choose CSV, then import that file.";
+  var data=parseCSV(text);
+  if(!data.length)return "The file is empty.";
+  var find=function(row){
+    var names=row.map(function(x){return x.toLowerCase().replace(/[^a-z]/g,"");});
+    return HEAD.map(function(x){return names.indexOf(x.toLowerCase().replace(/[^a-z]/g,""));});};
+  var at=0,col=null;
+  for(;at<data.length;at++){var c=find(data[at]);if(c[0]>=0&&c[2]>=0){col=c;break;}}
+  if(!col)return "The file needs a heading line with Deposit Date and Amount. Download the template and copy your entries into it.";
+  var list=[],have={};
+  state.deposits.forEach(function(d){have[d.date+"|"+d.amount]=1;});
+  data.slice(at+1).forEach(function(r){
+    var v=col.map(function(i){return i<0?"":String(r[i]===undefined?"":r[i]).trim();});
+    if(!v.join(""))return;
+    if(/^payout$/i.test(v[3])||/^(monthly|yearly) interest$/i.test(v[1])||/rounding adjustment|total interest/i.test(v[1]))return;
+    var x={date:toDate(v[0]),rawDate:v[0],amt:toAmount(v[2]),rawAmt:v[2],desc:v[1].replace(/^'(?=[=+\-@])/,"").slice(0,80),
+      type:/top/i.test(v[3])?"Top-up":"Base Investment",extra:v.slice(4)};
+    x.dup=!!(x.date&&have[x.date+"|"+x.amt]);x.use=!x.dup;list.push(x);});
+  if(!list.length)return "No entries found under the headings.";
+  if(list.length>1000)return "The file has more than 1,000 entries.";
+  imp=list;return "";
+}
+
+function checkImport(){
+  var bad=0,n=0;
+  imp.forEach(function(x,i){
+    var row=$("impTable").querySelector("tr[data-i='"+i+"']"),p=x.use?problem(x.date,Number(x.amt)):null;
+    row.className=x.use?(p?"late":""):"off";
+    ["date","amt"].forEach(function(f){
+      var el=row.querySelector("[data-f="+f+"]"),hit=p&&p.f===f,raw=f==="date"?x.rawDate:x.rawAmt,empty=f==="date"?!x.date:x.amt==="";
+      el.className=(f==="amt"?"amt":"")+(hit?" bad":"");el.setAttribute("aria-invalid",hit?"true":"false");
+      el.nextSibling.textContent=hit?p.t+(empty&&raw?" File has: "+raw:""):"";});
+    if(x.use){n++;if(p)bad++;}});
+  $("impOk").disabled=!n||bad>0;
+  $("impOk").textContent="Import "+n+(n===1?" entry":" entries");
+  $("impMsg").textContent=bad?bad+(bad===1?" entry needs":" entries need")+" a correction.":"";
+}
+
+function showImport(){
+  closeForm();closeRec();
+  var head=["Import"].concat(HEAD);
+  $("impTable").innerHTML="<thead><tr>"+head.map(function(t){return "<th>"+t+"</th>";}).join("")+"</tr></thead><tbody>"+
+  imp.map(function(x,i){
+    return "<tr data-i='"+i+"'>"+[
+      cell("Import","<input type='checkbox' data-f='use' aria-label='Import this entry'"+(x.use?" checked":"")+">"+
+        (x.dup?"<span class='tag'>Already in My deposits</span>":""),"wide"),
+      cell(HEAD[0],"<input type='date' data-f='date' aria-label='Deposit date' value='"+x.date+"'><span class='why-bad'></span>"),
+      cell(HEAD[1],"<input type='text' class='txt' data-f='desc' aria-label='Description' maxlength='80' value='"+esc(x.desc)+"'>"),
+      cell(HEAD[2],"<input type='number' data-f='amt' aria-label='Amount' inputmode='numeric' step='50' value='"+x.amt+"'><span class='why-bad'></span>"),
+      cell(HEAD[3],"<select data-f='type' aria-label='Type'>"+["Base Investment","Top-up"].map(function(t){
+        return "<option"+(t===x.type?" selected":"")+">"+t+"</option>";}).join("")+"</select>")
+    ].concat(x.extra.map(function(v,j){return cell(HEAD[4+j],esc(v));})).join("")+"</tr>";
+  }).join("")+"</tbody>";
+  $("impBox").hidden=false;checkImport();$("impBox").scrollIntoView({behavior:"smooth"});
+}
+function closeImport(){imp=[];$("impBox").hidden=true;$("impTable").innerHTML="";}
+
+function edited(e){
+  var f=e.target.dataset.f;if(!f)return;
+  var x=imp[Number(e.target.closest("tr").dataset.i)];
+  if(f==="use")x.use=e.target.checked;else x[f]=e.target.value;
+  checkImport();
+}
+$("impTable").addEventListener("input",edited);
+$("impTable").addEventListener("change",edited);
+$("impCancel").onclick=closeImport;
+$("impOk").onclick=function(){
+  var add=imp.filter(function(x){return x.use;});
+  if(!add.length||add.some(function(x){return problem(x.date,Number(x.amt));}))return;
+  add.forEach(function(x){state.deposits.push({id:uid(),date:x.date,amount:Number(x.amt),desc:x.desc.trim(),type:x.type});});
+  save();closeImport();render();
+  $("barMsg").className="mute";$("barMsg").textContent=add.length+(add.length===1?" entry":" entries")+" imported.";
+};
+$("impFile").onchange=function(){
+  var f=this.files[0],input=this;if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    input.value="";closeImport();
+    var err=readImport(String(reader.result));
+    $("barMsg").textContent=err;$("barMsg").className=err?"err":"mute";if(!err)showImport();};
+  reader.readAsText(f);};
+
+/* ---------- recurring deposits ---------- */
+var lastBatch=[];
+function recStart(){
+  if(state.opened)return state.opened;
+  var typed=$("recOpen").value;
+  if(isDate(typed))return typed;
+  var all=state.deposits.map(function(d){return d.date;});
+  if(isDate($("recDate").value))all.push($("recDate").value);
+  return all.sort()[0]||today();
+}
+/* returns the schedule for the form, or a message saying what is wrong */
+function recPlan(){
+  var first=$("recDate").value,amt=Number($("recAmt").value),step=Number($("freq").value),open=$("recOpen").value;
+  if(!state.opened&&open&&(!isDate(open)||open<FIRST||open>today()))return{err:"The account opening date must be between 2018 and today."};
+  var years=$("recYears").value===""?15:Number($("recYears").value);
+  if(!(years>=1&&years<=15&&years%1===0))return{err:"Enter the number of years as a whole number from 1 to 15."};
+  var start=recStart(),bad=problem(first,amt);
+  if(bad)return{err:bad.t};
+  if(first<start)return{err:"This date is before the account opening date."};
+  var end=SSY.lastDepositDate(start);
+  if(first>end)return{err:"Deposits are allowed only until "+fmt(end)+"."};
+  var have={};state.deposits.forEach(function(d){have[d.date+"|"+d.amount]=1;});
+  var dates=[];for(var n=0;n<400;n++){var d=SSY.addMonths(first,n*step);if(d>end||d>=SSY.addMonths(first,years*12))break;dates.push(d);}
+  return{start:start,end:end,amt:amt,years:years,yearly:amt*12/step,last:dates[dates.length-1],dates:dates,fresh:dates.filter(function(d){return !have[d+"|"+amt];})};
+}
+function span(from,to){
+  var a=from.split("-"),b=to.split("-"),m=(b[0]-a[0])*12+(b[1]-a[1])-(+b[2]<+a[2]?1:0);
+  m=Math.max(0,m);return Math.floor(m/12)+" years "+(m%12)+" months";
+}
+function entry(date,amt){return{id:uid(),date:date,amount:amt,desc:"Recurring deposit",type:"Base Investment"};}
+/* extra money at maturity if every late new entry were paid by the 5th */
+function gainIfEarly(plan){
+  var rates=allRates(),maturity=SSY.calculate({start:plan.start,upTo:plan.start,today:today(),deposits:[],rates:rates}).maturity;
+  function end(dates){
+    var deps=state.deposits.concat(dates.map(function(d){return entry(d,plan.amt);}));
+    return SSY.calculate({start:plan.start,upTo:maturity,today:today(),deposits:deps,rates:rates}).closing;}
+  var early=plan.fresh.map(function(d){var e=d.slice(0,8)+"05";return +d.slice(8)>5&&e>=plan.start?e:d;});
+  return end(early)-end(plan.fresh);
+}
+function recPreview(){
+  $("recErr").textContent="";$("recWarn").hidden=true;$("recInfo").textContent="";
+  if(!$("recDate").value||!$("recAmt").value)return;
+  var plan=recPlan();
+  if(plan.err){$("recInfo").textContent=plan.err;return;}
+  var n=plan.fresh.length,skip=plan.dates.length-n,now=today();
+  var past=plan.fresh.filter(function(d){return d<=now;}).length;
+  var perYear={};
+  state.deposits.map(function(d){return[d.date,d.amount];}).concat(plan.fresh.map(function(d){return[d,plan.amt];}))
+    .forEach(function(x){var y=SSY.fyOf(x[0]);perYear[y]=(perYear[y]||0)+x[1];});
+  var over=Object.keys(perYear).filter(function(y){return perYear[y]>150000;}).length;
+  var count=plan.dates.length;
+  $("recInfo").textContent=money(plan.yearly)+" a year. "+count+(count===1?" deposit":" deposits")+", "+money(count*plan.amt)+" in total, last one on "+fmt(plan.last)+
+    ". Deposits are allowed until "+fmt(plan.end)+"."+
+    (skip?" "+skip+" already in My deposits will be skipped.":"")+
+    (past?" "+past+" dated today or earlier will count as already paid.":"")+
+    (over?" Warning: "+over+" financial "+(over===1?"year goes":"years go")+" over the ₹1,50,000 limit; the extra earns nothing.":"");
+  var late=plan.fresh.filter(function(d){return +d.slice(8)>5;});
+  if(!late.length)return;
+  var d=late[0],rate=allRates().filter(function(r){return r.from<=d;}).pop().rate,missed=plan.amt*rate/1200;
+  var month=["January","February","March","April","May","June","July","August","September","October","November","December"][+d.slice(5,7)-1]+" "+d.slice(0,4);
+  var rows=[["Deposit amount",money(plan.amt)],["Scheduled deposit date",fmt(d)],["Interest rate now applicable",rate+"% a year"],
+    ["Interest missed for "+month,money(missed,2)],["Left in the 15-year deposit period",span(d,SSY.addMonths(plan.start,180))],
+    ["Left until 21-year maturity",span(d,SSY.addMonths(plan.start,252))]];
+  var gain=gainIfEarly(plan);
+  $("recWarn").innerHTML="<h3>⚠ Warning: Deposit after the 5th</h3><p>Your scheduled deposit of "+money(plan.amt)+" is dated "+fmt(d)+
+    ". Since it is made after the 5th, it will not earn interest for "+month+".</p><dl>"+
+    rows.map(function(r){return "<dt>"+r[0]+"</dt><dd>"+r[1]+"</dd>";}).join("")+"</dl>"+
+    (late.length>1?"<p>"+late.length+" deposits in this schedule are after the 5th.</p>":"")+
+    (gain>0.5?"<p><b>Paying by the 5th instead would give about "+money(gain)+" more at maturity.</b></p><button type='button' id='useFifth'>Use the 5th instead</button>":"");
+  $("recWarn").hidden=false;
+}
+function closeRec(){$("recBox").hidden=true;$("recBtn").setAttribute("aria-expanded","false");}
+function openRec(){
+  closeForm();closeImport();$("barMsg").textContent="";
+  $("recOpenWrap").hidden=!!state.opened;$("recOpen").value="";$("recAmt").value="";$("recYears").value="";$("freq").value="1";
+  var t=today(),next=SSY.addMonths(t.slice(0,8)+"05",+t.slice(8)<=5?0:1);
+  $("recDate").value=next;lastForm="";recPreview();
+  $("recBox").hidden=false;$("recBtn").setAttribute("aria-expanded","true");$("recBox").scrollIntoView({behavior:"smooth"});
+}
+$("recBtn").onclick=function(){if($("recBox").hidden)openRec();else closeRec();};
+$("recCancel").onclick=closeRec;
+var lastForm="";
+function formChanged(){
+  var k=["freq","recDate","recAmt","recYears","recOpen"].map(function(id){return $(id).value;}).join("|");
+  if(k!==lastForm){lastForm=k;recPreview();}}
+$("recForm").addEventListener("input",formChanged);
+$("recForm").addEventListener("change",formChanged);
+$("recWarn").addEventListener("click",function(e){
+  if(e.target.id!=="useFifth")return;
+  var d=$("recDate").value,f=d.slice(0,8)+"05";
+  if(f<today()||f<recStart())f=SSY.addMonths(f,1);
+  $("recDate").value=f;recPreview();});
+$("recForm").addEventListener("submit",function(e){e.preventDefault();
+  var plan=recPlan();
+  if(plan.err){$("recErr").textContent=plan.err;return;}
+  if(!plan.fresh.length){$("recErr").textContent="These deposits are already in My deposits. Nothing was added.";return;}
+  if(!state.opened&&isDate($("recOpen").value))state.opened=$("recOpen").value;
+  var add=plan.fresh.map(function(d){return entry(d,plan.amt);});
+  state.deposits=state.deposits.concat(add);lastBatch=add.map(function(x){return x.id;});
+  var skip=plan.dates.length-add.length;
+  save();closeRec();render();
+  $("barMsg").className="mute";
+  $("barMsg").innerHTML=add.length+" recurring "+(add.length===1?"deposit":"deposits")+" added"+(skip?", "+skip+" duplicates skipped":"")+". <button type='button' id='undoRec'>Undo</button>";
+  $("barMsg").scrollIntoView({behavior:"smooth",block:"center"});});
+$("barMsg").addEventListener("click",function(e){
+  if(e.target.id!=="undoRec")return;
+  state.deposits=state.deposits.filter(function(d){return lastBatch.indexOf(d.id)<0;});lastBatch=[];
+  save();render();$("barMsg").textContent="Recurring deposits removed.";});
+
+var look=document.documentElement.dataset;
+var SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>';
+var MOON='<path d="M20 14.5A8 8 0 0 1 9.500 4a8 8 0 1 0 10.5 10.500z"/>';
+function paintLook(){var dark=look.mode==="dark";
+  document.querySelector("meta[name=theme-color]").content=dark?"#1a2438":"#d97757";var t=dark?"Switch to light mode":"Switch to dark mode";
+  $("mode").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(dark?SUN:MOON)+"</svg>";
+  $("mode").title=t;$("mode").setAttribute("aria-label",t);}
+function saveLook(){try{localStorage.setItem("ssy.look",JSON.stringify({mode:look.mode,chart:look.chart}));}catch(e){}paintLook();}
+$("mode").onclick=function(){look.mode=look.mode==="dark"?"light":"dark";saveLook();};
+paintLook();
+clearForm();render();
+})();
+</script>
+</body>
+</html>

@@ -22,12 +22,16 @@ d.mode=s.mode==="dark"||s.mode==="light"?s.mode:(window.matchMedia&&matchMedia("
 *{box-sizing:border-box}
 body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
 header{background:var(--accent);color:var(--on-accent);padding:12px 16px}
-header div{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:8px}
+.hbar{position:relative;max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:8px}
 header h1{margin:0 auto 0 0;font-size:20px;font-weight:600;line-height:1.15}
 header h1 small{display:block;margin-top:2px;font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--hdr-sub)}
 header button{position:relative;flex:none;width:32px;height:32px;min-height:0;padding:0;display:flex;align-items:center;justify-content:center;border:1px solid var(--hdr-line);background:transparent;color:var(--hdr-icon);border-radius:6px}
 header button::after{content:"";position:absolute;inset:-6px -4px}
 header button[aria-expanded=true]{background:var(--hdr-line)}
+#menu{position:absolute;right:0;top:calc(100% + 6px);z-index:10;min-width:220px;padding:6px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+header #menu button{width:100%;height:44px;justify-content:flex-start;gap:12px;padding:0 10px;border:0;color:var(--ink);font-size:15px}
+header #menu button::after{content:none}
+header #menu button:hover,header #menu button[aria-expanded=true]{background:var(--chip)}
 header svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 :root{--hdr-sub:#3d1d10;--hdr-icon:#3d1d10;--hdr-line:rgba(31,17,11,.3)}
 :root[data-mode=dark]{--hdr-sub:#4fb8ea;--hdr-icon:#98a6bd;--hdr-line:#3a4a68}
@@ -69,7 +73,7 @@ td.act{display:flex;gap:8px} td.act::before{display:none} td.act button{flex:1}
 #recWarn p{margin:6px 0}
 #recWarn dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0}
 #recWarn dt{color:var(--mute)} #recWarn dd{margin:0;text-align:right;font-weight:600}
-@media(max-width:420px){header{padding:12px 10px}header div{gap:4px}header h1{font-size:16px}header h1 small{font-size:8px}header button{width:30px;height:30px}header button::after{inset:-7px -2px}}
+@media(max-width:420px){header{padding:12px 10px}header div{gap:4px}header h1{font-size:16px}header h1 small{font-size:9px}}
 .ohead{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .ohead h2{margin:0}
 .seg{display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:8px}
@@ -166,17 +170,23 @@ dialog .row{justify-content:flex-end;margin:12px 0 0}
  td:nth-child(1),td:nth-child(3),td:nth-child(7),td:nth-child(8){white-space:nowrap}
  td.act{display:table-cell;white-space:nowrap} td.act button{min-height:32px;padding:3px 9px;margin-right:4px}
 }
+.sel,#selBar .chk input,.chk input{width:14px;height:14px;min-width:14px;margin-top:0;margin-bottom:0;padding:0}
+#selBar .chk input{width:14px;height:14px}
+#editBtn,#editBtn svg{width:18px;height:18px}
 </style>
 </head>
 <body>
-<header><div>
-  <h1>SSY Calculator<small>Sukanya Samriddhi Calculator</small></h1>
-  <button type="button" id="addBtn" aria-expanded="false" title="Add deposit" aria-label="Add deposit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-  <button type="button" id="recBtn" aria-expanded="false" title="Recurring deposits" aria-label="Recurring deposit calculator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 7h8M8.5 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg></button>
-  <button type="button" id="impBtn" title="Import entries (CSV)" aria-label="Import entries from a CSV file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v7h18v-7M3 13h5c0 4 8 4 8 0h5M4 7c4-5 9-4 10 4M11 8l3 3 3-3"/></svg></button>
-  <button type="button" id="tplBtn" title="Download the CSV template" aria-label="Download the empty CSV template"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4v15h15v-6M9 14c0-5 4-8 11-8M16 2l4 4-4 4"/></svg></button>
-  <button type="button" id="expBtn" title="Export all data (CSV)" aria-label="Export all data as a CSV file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M12 11v7M9 15l3 3 3-3"/></svg></button>
-  <button type="button" id="mode"></button>
+<header><div class="hbar">
+  <h1>SSY CALCULATOR<small>Sukanya Samriddhi Yojana</small></h1>
+  <button type="button" id="menuBtn" aria-expanded="false" aria-controls="menu" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+  <div id="menu" hidden>
+    <button type="button" id="addBtn" aria-expanded="false" title="Add deposit" aria-label="Add deposit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Add deposit</span></button>
+    <button type="button" id="recBtn" aria-expanded="false" title="Recurring deposits" aria-label="Recurring deposit calculator"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM8 7h8M8.5 12h.01M12 12h.01M15.500 12h.01M8.500 16h.01M12 16h.01M15.500 16h.01"/></svg><span>Recurring deposits</span></button>
+    <button type="button" id="impBtn" title="Import entries (CSV)" aria-label="Import entries from a CSV file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v7h18v-7M3 13h5c0 4 8 4 8 0h5M4 7c4-5 9-4 10 4M11 8l3 3 3-3"/></svg><span>Import</span></button>
+    <button type="button" id="tplBtn" title="Download the CSV template" aria-label="Download the empty CSV template"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4v15h15v-6M9 14c0-5 4-8 11-8M16 2l4 4-4 4"/></svg><span>Template</span></button>
+    <button type="button" id="expBtn" title="Export all data (CSV)" aria-label="Export all data as a CSV file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M12 11v7M9 15l3 3 3-3"/></svg><span>Export</span></button>
+    <button type="button" id="mode"></button>
+  </div>
 </div></header>
 <main>
 <div class="mute" id="barMsg" role="status"></div>
@@ -542,7 +552,7 @@ function render(){
     $("pie").innerHTML=donut(share);
     $("legend").innerHTML="<li><i style='background:var(--dep)'></i>Deposited<b>"+(100-share).toFixed(1)+"%</b></li><li><i style='background:var(--int)'></i>Interest<b>"+share.toFixed(1)+"%</b></li>";
   }
-  $("sMat").textContent=has?"ⓘ At maturity, counting only the deposits listed, at the latest rate of "+rates[rates.length-1].rate+"%.":"Tap + to add your first deposit, or import a file.";
+  $("sMat").textContent=has?"ⓘ At maturity, counting only the deposits listed, at the latest rate of "+rates[rates.length-1].rate+"%.":"Open the menu to add your first deposit, or import a file.";
   showChart();
 
   var paid=m.deposits.filter(function(d){return d.accepted>0&&d.date<=r.maturity;});
@@ -627,7 +637,7 @@ function problem(date,amt){
 function openForm(){closeRec();closeImport();$("formBox").hidden=false;$("addBtn").setAttribute("aria-expanded","true");$("barMsg").textContent="";
   $("formBox").scrollIntoView({behavior:"smooth"});}
 function closeForm(){clearForm();$("formBox").hidden=true;$("addBtn").setAttribute("aria-expanded","false");}
-function clearForm(){editing=null;$("date").value=today();$("amt").value="";$("desc").value="";$("type").value="Base Investment";
+function clearForm(){editing=null;$("date").value="";$("amt").value="";$("desc").value="";$("type").value="Base Investment";
   $("formTitle").textContent="Add deposit";$("saveBtn").textContent="Add deposit";$("opt").open=false;$("err").textContent="";}
 
 $("form").addEventListener("submit",function(e){e.preventDefault();
@@ -639,7 +649,7 @@ $("form").addEventListener("submit",function(e){e.preventDefault();
   var was=editing;save();closeForm();render();
   $("barMsg").className="mute";$("barMsg").textContent=was?"Changes saved.":"Deposit added.";});
 $("cancelBtn").onclick=closeForm;
-$("addBtn").onclick=function(){if($("formBox").hidden){clearForm();openForm();$("amt").focus({preventScroll:true});}else closeForm();};
+$("addBtn").onclick=function(){if($("formBox").hidden){clearForm();openForm();$("date").focus({preventScroll:true});}else closeForm();};
 $("seg").onclick=function(e){var b=e.target.closest("button[data-chart]");if(!b)return;look.chart=b.dataset.chart;saveLook();showChart();};
 window.addEventListener("resize",drawArea);
 
@@ -915,8 +925,7 @@ function closeRec(){$("recBox").hidden=true;$("recBtn").setAttribute("aria-expan
 function openRec(){
   closeForm();closeImport();$("barMsg").textContent="";
   $("recOpenWrap").hidden=!!state.opened;$("recOpen").value="";$("recAmt").value="";$("recYears").value="";$("freq").value="1";
-  var t=today(),next=SSY.addMonths(t.slice(0,8)+"05",+t.slice(8)<=5?0:1);
-  $("recDate").value=next;lastForm="";recPreview();
+  $("recDate").value="";lastForm="";recPreview();
   $("recBox").hidden=false;$("recBtn").setAttribute("aria-expanded","true");$("recBox").scrollIntoView({behavior:"smooth"});
 }
 $("recBtn").onclick=function(){if($("recBox").hidden)openRec();else closeRec();};
@@ -954,10 +963,15 @@ var SUN='<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M
 var MOON='<path d="M20 14.5A8 8 0 0 1 9.500 4a8 8 0 1 0 10.5 10.500z"/>';
 function paintLook(){var dark=look.mode==="dark";
   document.querySelector("meta[name=theme-color]").content=dark?"#1a2438":"#d97757";var t=dark?"Switch to light mode":"Switch to dark mode";
-  $("mode").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(dark?SUN:MOON)+"</svg>";
+  $("mode").innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(dark?SUN:MOON)+"</svg><span>"+(dark?"Light mode":"Dark mode")+"</span>";
   $("mode").title=t;$("mode").setAttribute("aria-label",t);}
 function saveLook(){try{localStorage.setItem("ssy.look",JSON.stringify({mode:look.mode,chart:look.chart}));}catch(e){}paintLook();}
 $("mode").onclick=function(){look.mode=look.mode==="dark"?"light":"dark";saveLook();};
+function showMenu(on){$("menu").hidden=!on;$("menuBtn").setAttribute("aria-expanded",on?"true":"false");}
+$("menuBtn").onclick=function(){showMenu($("menu").hidden);};
+$("menu").addEventListener("click",function(e){if(e.target.closest("button"))showMenu(false);});
+document.addEventListener("click",function(e){if(!e.target.closest("#menu,#menuBtn"))showMenu(false);});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("menu").hidden){showMenu(false);$("menuBtn").focus();}});
 paintLook();
 clearForm();render();
 })();

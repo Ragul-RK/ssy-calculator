@@ -15,4 +15,3 @@ Use "Download backup" and "Restore backup" to keep a copy or move to another pho
 A different web address (or the local file) has its own separate storage.
 
 Never upload your backup file along with the site.
-the is the 
